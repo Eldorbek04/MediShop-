@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MediShop — Admin Panel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    :root {
+      --mint:   #00C896;
+      --mint-d: #00a87e;
+      --navy:   #0D1B2A;
+      --navy-l: #162334;
+      --slate:  #1e2d3d;
+      --gold:   #F5A623;
+      --red:    #E84855;
+      --blue:   #3B82F6;
+      --purple: #8B5CF6;
+      --bg:     #F0F4F8;
+      --card:   #ffffff;
+      --text:   #1A2530;
+      --muted:  #6B7A8D;
+      --border: #E2E8EF;
+      --shadow: 0 2px 16px rgba(13,27,42,0.08);
+      --radius: 14px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); }
+
+    /* ── LOGIN ─────────────────────────────────── */
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--slate) 100%);
+      padding: 20px;
+    }
+
+    .login-box {
+      background: #fff;
+      border-radius: 24px;
+      padding: 52px 44px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.3);
+      animation: slideUp .5s cubic-bezier(.22,1,.36,1);
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .login-logo {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 36px;
+    }
+
+    .login-logo-icon {
+      width: 52px; height: 52px;
+      background: linear-gradient(135deg, var(--mint), var(--mint-d));
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; color: #fff;
+    }
+
+    .login-logo-text { font-family: 'Playfair Display', serif; }
+    .login-logo-text .app-name { font-size: 22px; color: var(--navy); }
+    .login-logo-text .app-sub  { font-size: 12px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+
+    .login-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+
+    .login-sub {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 32px;
+    }
+
+    .login-field {
+      margin-bottom: 20px;
+    }
+
+    .login-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      margin-bottom: 8px;
+    }
+
+    .login-field .input-wrap {
+      position: relative;
+    }
+
+    .login-field .input-wrap i {
+      position: absolute;
+      left: 14px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .login-field input {
+      width: 100%;
+      padding: 13px 14px 13px 42px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+      transition: border-color .2s;
+    }
+
+    .login-field input:focus { border-color: var(--mint); }
+
+    .login-err {
+      background: #fde8ea;
+      color: var(--red);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .btn-login {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, var(--mint), var(--mint-d));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .2s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+
+    .btn-login:hover { box-shadow: 0 8px 24px rgba(0,200,150,0.4); transform: translateY(-1px); }
+
+    .login-hint {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* ── ADMIN LAYOUT ──────────────────────────── */
+    .admin-layout { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      background: var(--navy);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 100;
+      transition: transform .3s;
+    }
+
+    .sidebar-logo {
+      padding: 24px 24px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      display: flex; align-items: center; gap: 12px;
+    }
+
+    .sidebar-logo-icon {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, var(--mint), var(--mint-d));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; color: #fff;
+    }
+
+    .sidebar-logo-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px;
+      color: #fff;
+    }
+
+    .sidebar-logo-text span { color: var(--mint); }
+
+    .sidebar-nav { flex: 1; padding: 20px 12px; overflow-y: auto; }
+
+    .nav-section-title {
+      font-size: 10px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.25);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      padding: 0 12px;
+      margin: 20px 0 8px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      color: rgba(255,255,255,0.55);
+      cursor: pointer;
+      transition: all .2s;
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+    }
+
+    .nav-item i { width: 16px; text-align: center; font-size: 15px; }
+
+    .nav-item:hover { color: #fff; background: rgba(255,255,255,0.07); }
+
+    .nav-item.active {
+      color: #fff;
+      background: linear-gradient(135deg, rgba(0,200,150,0.2), rgba(0,200,150,0.1));
+      border: 1px solid rgba(0,200,150,0.2);
+    }
+
+    .nav-item .nav-badge {
+      margin-left: auto;
+      background: var(--red);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 20px;
+    }
+
+    .sidebar-footer {
+      padding: 16px 12px;
+      border-top: 1px solid rgba(255,255,255,0.07);
+    }
+
+    /* Main content */
+    .admin-main {
+      margin-left: 260px;
+      flex: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Admin header */
+    .admin-header {
+      background: #fff;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 50;
+      box-shadow: 0 1px 8px rgba(0,0,0,0.04);
+    }
+
+    .admin-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      color: var(--navy);
+    }
+
+    .admin-header-right { display: flex; align-items: center; gap: 12px; }
+
+    .admin-chip {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(0,200,150,0.1);
+      border: 1px solid rgba(0,200,150,0.2);
+      border-radius: 50px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--mint-d);
+    }
+
+    .admin-chip .dot {
+      width: 8px; height: 8px;
+      background: var(--mint);
+      border-radius: 50%;
+      animation: blink 1.5s infinite;
+    }
+
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    .btn-chiqish {
+      background: transparent;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all .2s;
+    }
+
+    .btn-chiqish:hover { border-color: var(--red); color: var(--red); }
+
+    /* Page content */
+    .page-content { padding: 28px; flex: 1; }
+
+    .page { display: none; animation: fadeIn .3s ease; }
+    .page.active { display: block; }
+
+    @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+
+    /* ── STAT CARDS ─────────────────────────────── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .stat-icon {
+      width: 52px; height: 52px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .stat-icon.green  { background: rgba(0,200,150,0.12); color: var(--mint); }
+    .stat-icon.navy   { background: rgba(13,27,42,0.08); color: var(--navy); }
+    .stat-icon.gold   { background: rgba(245,166,35,0.12); color: var(--gold); }
+    .stat-icon.red    { background: rgba(232,72,85,0.12); color: var(--red); }
+    .stat-icon.blue   { background: rgba(59,130,246,0.12); color: var(--blue); }
+
+    .stat-info .num {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      color: var(--navy);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .stat-info .lbl { font-size: 13px; color: var(--muted); }
+
+    /* ── TABLES ─────────────────────────────────── */
+    .panel {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .panel-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px;
+      color: var(--navy);
+    }
+
+    .panel-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .btn-add {
+      background: var(--mint);
+      color: #fff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex; align-items: center; gap: 6px;
+      transition: all .2s;
+    }
+
+    .btn-add:hover { background: var(--mint-d); }
+
+    .search-input {
+      padding: 8px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      outline: none;
+      transition: border-color .2s;
+      width: 200px;
+    }
+
+    .search-input:focus { border-color: var(--mint); }
+
+    .tbl { width: 100%; border-collapse: collapse; }
+
+    .tbl th {
+      background: #f8fafb;
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tbl td {
+      padding: 14px 16px;
+      font-size: 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .tbl tr:last-child td { border-bottom: none; }
+
+    .tbl tr:hover td { background: #f8fafb; }
+
+    .dori-tbl-rasm {
+      width: 44px; height: 44px;
+      object-fit: contain;
+      background: #f0faf6;
+      border-radius: 8px;
+      padding: 4px;
+    }
+
+    .tbl-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge-green  { background: #e6faf5; color: #00a87e; }
+    .badge-red    { background: #fde8ea; color: var(--red); }
+    .badge-gold   { background: #fef5e4; color: #d4890f; }
+    .badge-blue   { background: #eff6ff; color: #2563eb; }
+    .badge-purple { background: #f3eeff; color: #7c3aed; }
+    .badge-gray   { background: #f1f5f9; color: #64748b; }
+
+    .tbl-actions { display: flex; gap: 6px; }
+
+    .btn-tbl {
+      width: 32px; height: 32px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+      font-size: 12px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .15s;
+    }
+
+    .btn-tbl.edit:hover  { border-color: var(--blue); color: var(--blue); background: #eff6ff; }
+    .btn-tbl.del:hover   { border-color: var(--red); color: var(--red); background: #fde8ea; }
+    .btn-tbl.view:hover  { border-color: var(--mint); color: var(--mint); background: #e6faf5; }
+
+    /* ── MODAL ─────────────────────────────────── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(13,27,42,0.6);
+      backdrop-filter: blur(6px);
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s;
+    }
+
+    .modal-overlay.ochiq { opacity: 1; pointer-events: all; }
+
+    .modal {
+      background: #fff;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.2);
+      transform: scale(.95);
+      transition: transform .3s cubic-bezier(.22,1,.36,1);
+    }
+
+    .modal-overlay.ochiq .modal { transform: scale(1); }
+
+    .modal-header {
+      padding: 24px 28px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      color: var(--navy);
+    }
+
+    .btn-modal-close {
+      background: #f1f5f9;
+      border: none;
+      border-radius: 50%;
+      width: 34px; height: 34px;
+      cursor: pointer;
+      font-size: 15px;
+      color: var(--muted);
+      transition: all .2s;
+    }
+
+    .btn-modal-close:hover { background: var(--red); color: #fff; }
+
+    .modal-body { padding: 24px 28px; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-full { grid-column: 1 / -1; }
+
+    .fld { margin-bottom: 0; }
+
+    .fld label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      margin-bottom: 7px;
+    }
+
+    .fld input, .fld select, .fld textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+      transition: border-color .2s;
+    }
+
+    .fld input:focus, .fld select:focus, .fld textarea:focus { border-color: var(--mint); }
+
+    .modal-footer {
+      padding: 18px 28px 24px;
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+
+    .btn-secondary {
+      padding: 11px 22px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      background: transparent;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all .2s;
+    }
+
+    .btn-secondary:hover { border-color: var(--red); color: var(--red); }
+
+    .btn-primary {
+      padding: 11px 28px;
+      background: linear-gradient(135deg, var(--mint), var(--mint-d));
+      border: none;
+      border-radius: 9px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      transition: all .2s;
+      display: flex; align-items: center; gap: 7px;
+    }
+
+    .btn-primary:hover { box-shadow: 0 6px 20px rgba(0,200,150,0.4); }
+
+    .btn-danger {
+      padding: 11px 22px;
+      background: var(--red);
+      border: none;
+      border-radius: 9px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      transition: all .2s;
+    }
+
+    /* ── TOAST ─────────────────────────────────── */
+    .toast-wrap {
+      position: fixed;
+      bottom: 24px; right: 24px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .toast {
+      background: var(--navy);
+      color: #fff;
+      padding: 13px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      display: flex; align-items: center; gap: 10px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.2);
+      animation: toastSlide .3s ease;
+      min-width: 220px;
+    }
+
+    .toast.green { background: var(--mint); }
+    .toast.red   { background: var(--red); }
+
+    @keyframes toastSlide {
+      from { opacity:0; transform:translateX(20px); }
+      to   { opacity:1; transform:translateX(0); }
+    }
+
+    /* ── ZAKAZ DETAIL ───────────────────────────── */
+    .zakaz-detail-items { margin: 16px 0; }
+
+    .zakaz-detail-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .zakaz-detail-total {
+      display: flex;
+      justify-content: space-between;
+      padding: 14px 0 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+
+    .info-item .info-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .info-item .info-val {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--navy);
+    }
+
+    /* ── HOLAT SELECT ───────────────────────────── */
+    .holat-sel {
+      padding: 6px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+      transition: border-color .2s;
+    }
+
+    .holat-sel:focus { border-color: var(--mint); }
+
+    /* ── EMPTY ─────────────────────────────────── */
+    .empty-row td {
+      text-align: center;
+      padding: 60px !important;
+      color: var(--muted);
+    }
+
+    .empty-row i { font-size: 40px; display: block; margin-bottom: 10px; color: #d0d8e0; }
+
+    /* ── RESPONSIVE ─────────────────────────────── */
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .admin-main { margin-left: 0; }
+      .form-grid { grid-template-columns: 1fr; }
+      .info-grid  { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- ══════════════ LOGIN ══════════════ -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="login-logo-icon"><i class="fas fa-pills"></i></div>
+      <div class="login-logo-text">
+        <div class="app-name">MediShop</div>
+        <div class="app-sub">Admin Panel</div>
+      </div>
+    </div>
+    <h2 class="login-title">Xush kelibsiz!</h2>
+    <p class="login-sub">Davom etish uchun tizimga kiring.</p>
+    <div class="login-err" id="loginErr"><i class="fas fa-exclamation-circle"></i> Parol noto'g'ri!</div>
+    <div class="login-field">
+      <label>Foydalanuvchi</label>
+      <div class="input-wrap">
+        <i class="fas fa-user"></i>
+        <input type="text" value="admin" readonly style="cursor:default;color:var(--muted)"/>
+      </div>
+    </div>
+    <div class="login-field">
+      <label>Parol</label>
+      <div class="input-wrap">
+        <i class="fas fa-lock"></i>
+        <input type="password" id="loginParol" placeholder="Parolni kiriting" onkeydown="if(event.key==='Enter')kirish()"/>
+      </div>
+    </div>
+    <button class="btn-login" onclick="kirish()">
+      <i class="fas fa-sign-in-alt"></i> Kirish
+    </button>
+    <div class="login-hint">Boshlang'ich parol: <strong>admin123</strong></div>
+  </div>
+</div>
+
+<!-- ══════════════ ADMIN ══════════════ -->
+<div class="admin-layout" id="adminLayout" style="display:none">
+
+  <!-- Sidebar -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon"><i class="fas fa-pills"></i></div>
+      <span class="sidebar-logo-text">Medi<span>Shop</span></span>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-section-title">Bosh sahifa</div>
+      <button class="nav-item active" onclick="sahifaOch('dashboard',this)">
+        <i class="fas fa-chart-pie"></i> Dashboard
+      </button>
+      <div class="nav-section-title">Katalog</div>
+      <button class="nav-item" onclick="sahifaOch('dorilar',this)">
+        <i class="fas fa-pills"></i> Dorilar
+      </button>
+      <div class="nav-section-title">Savdo</div>
+      <button class="nav-item" onclick="sahifaOch('zakazlar',this)" id="zakazNavBtn">
+        <i class="fas fa-clipboard-list"></i> Buyurtmalar
+        <span class="nav-badge" id="navBadge" style="display:none">0</span>
+      </button>
+      <div class="nav-section-title">Tizim</div>
+      <button class="nav-item" onclick="sahifaOch('sozlamalar',this)">
+        <i class="fas fa-cog"></i> Sozlamalar
+      </button>
+      <a href="index.html" class="nav-item" target="_blank">
+        <i class="fas fa-store"></i> Onlayn do'kon
+      </a>
+    </div>
+    <div class="sidebar-footer">
+      <button class="nav-item" onclick="chiqish()" style="color:rgba(255,72,85,0.7)">
+        <i class="fas fa-sign-out-alt"></i> Chiqish
+      </button>
+    </div>
+  </nav>
+
+  <div class="admin-main">
+    <!-- Admin Header -->
+    <div class="admin-header">
+      <h2 id="pageTitle">Dashboard</h2>
+      <div class="admin-header-right">
+        <div class="admin-chip">
+          <div class="dot"></div>
+          <span>Admin</span>
+        </div>
+        <button class="btn-chiqish" onclick="chiqish()"><i class="fas fa-sign-out-alt"></i></button>
+      </div>
+    </div>
+
+    <div class="page-content">
+
+      <!-- ── DASHBOARD ── -->
+      <div class="page active" id="page-dashboard">
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;flex-wrap:wrap">
+          <!-- So'nggi zakazlar -->
+          <div class="panel" style="grid-column:1/-1">
+            <div class="panel-header">
+              <span class="panel-title"><i class="fas fa-fire" style="color:var(--red);margin-right:8px"></i>Yangi buyurtmalar</span>
+              <button class="btn-add" onclick="sahifaOch('zakazlar',null)" style="background:var(--navy)">
+                <i class="fas fa-arrow-right"></i> Barchasini ko'rish
+              </button>
+            </div>
+            <div style="overflow-x:auto">
+              <table class="tbl" id="dashZakazTbl">
+                <thead>
+                  <tr>
+                    <th>ID</th><th>Mijoz</th><th>Telefon</th><th>Jami</th><th>Sana</th><th>Holat</th>
+                  </tr>
+                </thead>
+                <tbody id="dashZakazBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Oz qolgan dorilar -->
+          <div class="panel" style="grid-column:1/-1">
+            <div class="panel-header">
+              <span class="panel-title"><i class="fas fa-exclamation-triangle" style="color:var(--gold);margin-right:8px"></i>Kam qolgan dorilar</span>
+            </div>
+            <div style="overflow-x:auto">
+              <table class="tbl" id="dashKamTbl">
+                <thead>
+                  <tr><th>Dori</th><th>Kategoriya</th><th>Qoldiq</th><th>Holat</th></tr>
+                </thead>
+                <tbody id="dashKamBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── DORILAR ── -->
+      <div class="page" id="page-dorilar">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title"><i class="fas fa-pills" style="color:var(--mint);margin-right:8px"></i>Dorilar boshqaruvi</span>
+            <div class="panel-actions">
+              <input type="text" class="search-input" id="doriSearch" placeholder="Qidirish..." oninput="dorilarRender()"/>
+              <button class="btn-add" onclick="doriFormOch()"><i class="fas fa-plus"></i> Yangi dori</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="tbl">
+              <thead>
+                <tr><th>Rasm</th><th>Nomi</th><th>Kategoriya</th><th>Narx</th><th>Qoldiq</th><th>Muddati</th><th>Holat</th><th>Amallar</th></tr>
+              </thead>
+              <tbody id="dorilarBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── ZAKAZLAR ── -->
+      <div class="page" id="page-zakazlar">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title"><i class="fas fa-clipboard-list" style="color:var(--blue);margin-right:8px"></i>Buyurtmalar</span>
+            <div class="panel-actions">
+              <input type="text" class="search-input" id="zakazSearch" placeholder="ID yoki mijoz..." oninput="zakazlarRender()"/>
+              <select class="holat-sel" id="zakazFiltir" onchange="zakazlarRender()">
+                <option value="">Barcha holatlar</option>
+                <option value="yangi">Yangi</option>
+                <option value="tasdiqlangan">Tasdiqlangan</option>
+                <option value="yetkazilmoqda">Yetkazilmoqda</option>
+                <option value="yetkazildi">Yetkazildi</option>
+                <option value="bekor">Bekor qilingan</option>
+              </select>
+            </div>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="tbl">
+              <thead>
+                <tr><th>ID</th><th>Mijoz</th><th>Telefon</th><th>Manzil</th><th>Mahsulotlar</th><th>Jami</th><th>Sana</th><th>Holat</th><th>Amallar</th></tr>
+              </thead>
+              <tbody id="zakazlarBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SOZLAMALAR ── -->
+      <div class="page" id="page-sozlamalar">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:800px">
+          <div class="panel" style="grid-column:1/-1">
+            <div class="panel-header">
+              <span class="panel-title"><i class="fas fa-lock" style="color:var(--navy);margin-right:8px"></i>Parolni o'zgartirish</span>
+            </div>
+            <div class="modal-body">
+              <div class="form-grid">
+                <div class="fld">
+                  <label>Joriy parol</label>
+                  <input type="password" id="joriyParol" placeholder="Joriy parol"/>
+                </div>
+                <div class="fld">
+                  <label>Yangi parol</label>
+                  <input type="password" id="yangiParol" placeholder="Yangi parol"/>
+                </div>
+                <div class="fld">
+                  <label>Yangi parolni tasdiqlang</label>
+                  <input type="password" id="yangiParolTasdiq" placeholder="Tasdiqlash"/>
+                </div>
+              </div>
+              <br>
+              <button class="btn-primary" onclick="parolYangilashtir()">
+                <i class="fas fa-save"></i> Saqlash
+              </button>
+            </div>
+          </div>
+
+          <div class="panel" style="grid-column:1/-1">
+            <div class="panel-header">
+              <span class="panel-title"><i class="fas fa-database" style="color:var(--purple);margin-right:8px"></i>Ma'lumotlar</span>
+            </div>
+            <div class="modal-body" style="display:flex;gap:12px;flex-wrap:wrap">
+              <button class="btn-primary" onclick="eksport()" style="background:var(--blue)">
+                <i class="fas fa-download"></i> JSON eksport
+              </button>
+              <button class="btn-danger" onclick="tozalaConfirm()">
+                <i class="fas fa-trash"></i> Barcha zakazlarni o'chirish
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- page-content -->
+  </div><!-- admin-main -->
+</div><!-- admin-layout -->
+
+<!-- ── DORI MODAL ─────────────────── -->
+<div class="modal-overlay" id="doriModalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="doriModalTitle">Yangi dori qo'shish</span>
+      <button class="btn-modal-close" onclick="doriModalYop()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="fld form-full">
+          <label>Dori nomi *</label>
+          <input type="text" id="dNomi" placeholder="Masalan: Paracetamol 500mg"/>
+        </div>
+        <div class="fld">
+          <label>Kategoriya *</label>
+          <input type="text" id="dKat" placeholder="Masalan: Antibiotik" list="katList"/>
+          <datalist id="katList"></datalist>
+        </div>
+        <div class="fld">
+          <label>Ishlab chiqaruvchi *</label>
+          <input type="text" id="dIshlab" placeholder="Masalan: Bayer"/>
+        </div>
+        <div class="fld">
+          <label>Narx (so'm) *</label>
+          <input type="number" id="dNarx" placeholder="Masalan: 15000" min="0"/>
+        </div>
+        <div class="fld">
+          <label>Qoldiq (dona) *</label>
+          <input type="number" id="dQoldiq" placeholder="Masalan: 100" min="0"/>
+        </div>
+        <div class="fld">
+          <label>Ishlab chiqarilgan *</label>
+          <input type="month" id="dIshChiqarilgan"/>
+        </div>
+        <div class="fld">
+          <label>Muddati tugaydi *</label>
+          <input type="month" id="dMuddati"/>
+        </div>
+        <div class="fld form-full">
+          <label>Rasm URL (ixtiyoriy)</label>
+          <input type="url" id="dRasm" placeholder="https://..."/>
+        </div>
+        <div class="fld form-full">
+          <label>Tavsif</label>
+          <textarea id="dTavsif" rows="3" placeholder="Dori haqida qisqacha ma'lumot..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="doriModalYop()">Bekor qilish</button>
+      <button class="btn-primary" onclick="doriSaqla()"><i class="fas fa-save"></i> Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── ZAKAZ DETAIL MODAL ─────────── -->
+<div class="modal-overlay" id="zakazModalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="zakazModalTitle">Buyurtma tafsiloti</span>
+      <button class="btn-modal-close" onclick="zakazModalYop()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body" id="zakazModalBody"></div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="zakazModalYop()">Yopish</button>
+      <button class="btn-danger" id="zakazDelBtn">O'chirish</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── O'CHIRISH TASDIQI ───────────── -->
+<div class="modal-overlay" id="confirmOverlay">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <span class="modal-title" style="color:var(--red)"><i class="fas fa-exclamation-triangle"></i> Tasdiqlash</span>
+      <button class="btn-modal-close" onclick="confirmOverlay.classList.remove('ochiq')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmText" style="font-size:15px;line-height:1.6;color:var(--muted)"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="document.getElementById('confirmOverlay').classList.remove('ochiq')">Bekor</button>
+      <button class="btn-danger" id="confirmOkBtn">Ha, o'chirish</button>
+    </div>
+  </div>
+</div>
+
+<script src="baza.js"></script>
+<script>
+
+  let tahrirlayotganDoriId = null;
+
+  // ── Login ─────────────────────────────────────────────
+  function kirish() {
+    const p = document.getElementById('loginParol').value;
+    if (BAZA.adminKirish(p)) {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('adminLayout').style.display = 'flex';
+      dashboardRender();
+      navBadgeYangilashtir();
+    } else {
+      document.getElementById('loginErr').style.display = 'flex';
+    }
+  }
+
+  function chiqish() {
+    document.getElementById('adminLayout').style.display = 'none';
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('loginParol').value = '';
+    document.getElementById('loginErr').style.display = 'none';
+  }
+
+  // ── Sahifa navigatsiyasi ─────────────────────────────
+  function sahifaOch(nom, btn) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + nom).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    const titles = {
+      dashboard: 'Dashboard',
+      dorilar: 'Dorilar boshqaruvi',
+      zakazlar: 'Buyurtmalar',
+      sozlamalar: 'Sozlamalar'
+    };
+    document.getElementById('pageTitle').textContent = titles[nom] || nom;
+
+    if (nom === 'dashboard') dashboardRender();
+    if (nom === 'dorilar') dorilarRender();
+    if (nom === 'zakazlar') zakazlarRender();
+  }
+
+  // ── Dashboard ─────────────────────────────────────────
+  function dashboardRender() {
+    const st = BAZA.getStatistika();
+    document.getElementById('statsGrid').innerHTML = `
+      <div class="stat-card">
+        <div class="stat-icon green"><i class="fas fa-pills"></i></div>
+        <div class="stat-info"><div class="num">${st.jami_dorilar}</div><div class="lbl">Jami dorilar</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon navy"><i class="fas fa-check-circle"></i></div>
+        <div class="stat-info"><div class="num">${st.mavjud_dorilar}</div><div class="lbl">Mavjud dorilar</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue"><i class="fas fa-clipboard-list"></i></div>
+        <div class="stat-info"><div class="num">${st.jami_zakazlar}</div><div class="lbl">Jami buyurtmalar</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon red"><i class="fas fa-bell"></i></div>
+        <div class="stat-info"><div class="num">${st.yangi_zakazlar}</div><div class="lbl">Yangi buyurtmalar</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon gold"><i class="fas fa-money-bill-wave"></i></div>
+        <div class="stat-info"><div class="num">${(st.jami_daromad).toLocaleString('uz-UZ')}</div><div class="lbl">Jami daromad (so'm)</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon red"><i class="fas fa-exclamation-triangle"></i></div>
+        <div class="stat-info"><div class="num">${st.oz_qolgan}</div><div class="lbl">Kam qolgan dorilar</div></div>
+      </div>
+    `;
+
+    // So'nggi zakazlar
+    const zakazlar = BAZA.getZakazlar().slice(0, 6);
+    const dzb = document.getElementById('dashZakazBody');
+    if (!zakazlar.length) {
+      dzb.innerHTML = '<tr class="empty-row"><td colspan="6"><i class="fas fa-inbox"></i>Hali buyurtma yo\'q</td></tr>';
+    } else {
+      dzb.innerHTML = zakazlar.map(z => `
+        <tr>
+          <td><code style="font-size:12px;color:var(--blue)">${z.id}</code></td>
+          <td><strong>${z.mijoz.ism} ${z.mijoz.familiya}</strong></td>
+          <td>${z.mijoz.tel}</td>
+          <td><strong>${z.jami?.toLocaleString('uz-UZ')} so'm</strong></td>
+          <td style="color:var(--muted);font-size:13px">${new Date(z.sana).toLocaleString('uz-UZ')}</td>
+          <td>${holatBadge(z.holat)}</td>
+        </tr>
+      `).join('');
+    }
+
+    // Kam qolgan
+    const kam = BAZA.getDorilar().filter(d => d.qoldiq < 20 && d.qoldiq >= 0).sort((a,b)=>a.qoldiq-b.qoldiq);
+    const dkb = document.getElementById('dashKamBody');
+    if (!kam.length) {
+      dkb.innerHTML = '<tr class="empty-row"><td colspan="4"><i class="fas fa-check-circle" style="color:var(--mint)"></i>Barcha dorilar yetarli</td></tr>';
+    } else {
+      dkb.innerHTML = kam.map(d => `
+        <tr>
+          <td><strong>${d.nomi}</strong></td>
+          <td>${d.kategoriya}</td>
+          <td><strong style="color:${d.qoldiq===0?'var(--red)':'var(--gold)'}">${d.qoldiq} dona</strong></td>
+          <td>${d.qoldiq===0?'<span class="tbl-badge badge-red">Tugagan</span>':'<span class="tbl-badge badge-gold">Kam qoldi</span>'}</td>
+        </tr>
+      `).join('');
+    }
+  }
+
+  function navBadgeYangilashtir() {
+    const yangi = BAZA.getZakazlar().filter(z => z.holat === 'yangi').length;
+    const b = document.getElementById('navBadge');
+    b.textContent = yangi;
+    b.style.display = yangi > 0 ? 'inline-flex' : 'none';
+  }
+
+  // ── Holatlar ─────────────────────────────────────────
+  function holatBadge(h) {
+    const map = {
+      yangi:        ['badge-blue',   'Yangi'],
+      tasdiqlangan: ['badge-purple', 'Tasdiqlangan'],
+      yetkazilmoqda:['badge-gold',   'Yetkazilmoqda'],
+      yetkazildi:   ['badge-green',  'Yetkazildi'],
+      bekor:        ['badge-red',    'Bekor qilingan']
+    };
+    const [cls, lbl] = map[h] || ['badge-gray', h];
+    return `<span class="tbl-badge ${cls}">${lbl}</span>`;
+  }
+
+  // ── Dorilar render ────────────────────────────────────
+  function dorilarRender() {
+    const q = (document.getElementById('doriSearch')?.value || '').toLowerCase();
+    let dorilar = BAZA.getDorilar();
+    if (q) dorilar = dorilar.filter(d =>
+      d.nomi.toLowerCase().includes(q) || d.kategoriya.toLowerCase().includes(q)
+    );
+
+    const body = document.getElementById('dorilarBody');
+    if (!dorilar.length) {
+      body.innerHTML = '<tr class="empty-row"><td colspan="8"><i class="fas fa-pills"></i>Dori topilmadi</td></tr>';
+      return;
+    }
+
+    body.innerHTML = dorilar.map(d => `
+      <tr>
+        <td><img class="dori-tbl-rasm" src="${d.rasm}" alt="" onerror="this.src='https://img.icons8.com/color/200/pill.png'"/></td>
+        <td><strong>${d.nomi}</strong></td>
+        <td><span class="tbl-badge badge-green">${d.kategoriya}</span></td>
+        <td><strong>${d.narx.toLocaleString('uz-UZ')} so'm</strong></td>
+        <td style="color:${d.qoldiq<10?'var(--red)':d.qoldiq<30?'var(--gold)':'inherit'};font-weight:600">${d.qoldiq} dona</td>
+        <td style="font-size:13px;color:var(--muted)">${d.muddati}</td>
+        <td>${d.mavjud ? '<span class="tbl-badge badge-green">✓ Mavjud</span>' : '<span class="tbl-badge badge-red">✗ Tugagan</span>'}</td>
+        <td>
+          <div class="tbl-actions">
+            <button class="btn-tbl edit" onclick="doriTahrirlash(${d.id})" title="Tahrirlash"><i class="fas fa-edit"></i></button>
+            <button class="btn-tbl del" onclick="doriOchirConfirm(${d.id})" title="O'chirish"><i class="fas fa-trash"></i></button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  // ── Dori form ─────────────────────────────────────────
+  function doriFormOch() {
+    tahrirlayotganDoriId = null;
+    document.getElementById('doriModalTitle').textContent = "Yangi dori qo'shish";
+    ['dNomi','dKat','dIshlab','dNarx','dQoldiq','dIshChiqarilgan','dMuddati','dRasm','dTavsif']
+      .forEach(id => document.getElementById(id).value = '');
+    // Kategoriyalar ro'yxati
+    const kats = BAZA.getKategoriyalar();
+    document.getElementById('katList').innerHTML = kats.map(k => `<option value="${k}">`).join('');
+    document.getElementById('doriModalOverlay').classList.add('ochiq');
+  }
+
+  function doriTahrirlash(id) {
+    const d = BAZA.getDori(id);
+    if (!d) return;
+    tahrirlayotganDoriId = id;
+    document.getElementById('doriModalTitle').textContent = "Dorini tahrirlash";
+    document.getElementById('dNomi').value = d.nomi;
+    document.getElementById('dKat').value = d.kategoriya;
+    document.getElementById('dIshlab').value = d.ishlab_chiqaruvchi;
+    document.getElementById('dNarx').value = d.narx;
+    document.getElementById('dQoldiq').value = d.qoldiq;
+    document.getElementById('dIshChiqarilgan').value = d.ishlab_chiqarilgan;
+    document.getElementById('dMuddati').value = d.muddati;
+    document.getElementById('dRasm').value = d.rasm || '';
+    document.getElementById('dTavsif').value = d.tavsif;
+    const kats = BAZA.getKategoriyalar();
+    document.getElementById('katList').innerHTML = kats.map(k => `<option value="${k}">`).join('');
+    document.getElementById('doriModalOverlay').classList.add('ochiq');
+  }
+
+  function doriModalYop() {
+    document.getElementById('doriModalOverlay').classList.remove('ochiq');
+  }
+
+  function doriSaqla() {
+    const nomi = document.getElementById('dNomi').value.trim();
+    const kat  = document.getElementById('dKat').value.trim();
+    const ish  = document.getElementById('dIshlab').value.trim();
+    const narx = parseFloat(document.getElementById('dNarx').value);
+    const qoldiq = parseInt(document.getElementById('dQoldiq').value);
+    const ishChiq = document.getElementById('dIshChiqarilgan').value;
+    const muddati = document.getElementById('dMuddati').value;
+    const rasm = document.getElementById('dRasm').value.trim() || 'https://img.icons8.com/color/200/pill.png';
+    const tavsif = document.getElementById('dTavsif').value.trim();
+
+    if (!nomi || !kat || !ish || isNaN(narx) || isNaN(qoldiq) || !muddati) {
+      toast('Barcha majburiy maydonlarni to\'ldiring!', 'red'); return;
+    }
+
+    const data = { nomi, kategoriya: kat, ishlab_chiqaruvchi: ish, narx, qoldiq, ishlab_chiqarilgan: ishChiq, muddati, rasm, tavsif };
+
+    if (tahrirlayotganDoriId) {
+      BAZA.yangilaDori(tahrirlayotganDoriId, data);
+      toast('Dori yangilandi!', 'green');
+    } else {
+      BAZA.qoshDori(data);
+      toast('Yangi dori qo\'shildi!', 'green');
+    }
+
+    doriModalYop();
+    dorilarRender();
+    dashboardRender();
+  }
+
+  function doriOchirConfirm(id) {
+    const d = BAZA.getDori(id);
+    document.getElementById('confirmText').textContent = `"${d?.nomi}" dorini o'chirishni tasdiqlaysizmi? Bu amalni qaytarib bo'lmaydi.`;
+    document.getElementById('confirmOkBtn').onclick = () => {
+      BAZA.ochirDori(id);
+      document.getElementById('confirmOverlay').classList.remove('ochiq');
+      dorilarRender();
+      dashboardRender();
+      toast('Dori o\'chirildi!', 'green');
+    };
+    document.getElementById('confirmOverlay').classList.add('ochiq');
+  }
+
+  // ── Zakazlar render ───────────────────────────────────
+  function zakazlarRender() {
+    const q = (document.getElementById('zakazSearch')?.value || '').toLowerCase();
+    const filtir = document.getElementById('zakazFiltir')?.value || '';
+    let zakazlar = BAZA.getZakazlar();
+    if (filtir) zakazlar = zakazlar.filter(z => z.holat === filtir);
+    if (q) zakazlar = zakazlar.filter(z =>
+      z.id.toLowerCase().includes(q) ||
+      (z.mijoz.ism + ' ' + z.mijoz.familiya).toLowerCase().includes(q) ||
+      z.mijoz.tel.includes(q)
+    );
+
+    navBadgeYangilashtir();
+
+    const body = document.getElementById('zakazlarBody');
+    if (!zakazlar.length) {
+      body.innerHTML = '<tr class="empty-row"><td colspan="9"><i class="fas fa-inbox"></i>Buyurtma topilmadi</td></tr>';
+      return;
+    }
+
+    body.innerHTML = zakazlar.map(z => `
+      <tr>
+        <td><code style="font-size:12px;color:var(--blue)">${z.id}</code></td>
+        <td><strong>${z.mijoz.ism} ${z.mijoz.familiya}</strong></td>
+        <td>${z.mijoz.tel}</td>
+        <td style="font-size:13px;max-width:160px">${z.mijoz.manzil}</td>
+        <td style="font-size:13px">${z.mahsulotlar.length} ta mahsulot</td>
+        <td><strong style="color:var(--mint-d)">${z.jami?.toLocaleString('uz-UZ')} so'm</strong></td>
+        <td style="font-size:12px;color:var(--muted)">${new Date(z.sana).toLocaleString('uz-UZ')}</td>
+        <td>
+          <select class="holat-sel" onchange="zakazHolatYangilashtir('${z.id}',this.value)">
+            ${['yangi','tasdiqlangan','yetkazilmoqda','yetkazildi','bekor'].map(h =>
+              `<option value="${h}"${z.holat===h?' selected':''}>${{yangi:'Yangi',tasdiqlangan:'Tasdiqlangan',yetkazilmoqda:'Yetkazilmoqda',yetkazildi:'Yetkazildi',bekor:'Bekor'}[h]}</option>`
+            ).join('')}
+          </select>
+        </td>
+        <td>
+          <div class="tbl-actions">
+            <button class="btn-tbl view" onclick="zakazDetailOch('${z.id}')" title="Batafsil"><i class="fas fa-eye"></i></button>
+            <button class="btn-tbl del" onclick="zakazOchirConfirm('${z.id}')" title="O'chirish"><i class="fas fa-trash"></i></button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function zakazHolatYangilashtir(id, holat) {
+    BAZA.yangilaZakazHolat(id, holat);
+    navBadgeYangilashtir();
+    dashboardRender();
+    toast('Holat yangilandi!', 'green');
+  }
+
+  function zakazDetailOch(id) {
+    const z = BAZA.getZakazlar().find(zk => zk.id === id);
+    if (!z) return;
+    document.getElementById('zakazModalTitle').textContent = `Buyurtma: ${z.id}`;
+    document.getElementById('zakazModalBody').innerHTML = `
+      <div class="info-grid">
+        <div class="info-item"><div class="info-label">Ism Familiya</div><div class="info-val">${z.mijoz.ism} ${z.mijoz.familiya}</div></div>
+        <div class="info-item"><div class="info-label">Telefon</div><div class="info-val">${z.mijoz.tel}</div></div>
+        <div class="info-item"><div class="info-label">Manzil</div><div class="info-val">${z.mijoz.manzil}</div></div>
+        <div class="info-item"><div class="info-label">Sana</div><div class="info-val">${new Date(z.sana).toLocaleString('uz-UZ')}</div></div>
+        ${z.mijoz.izoh ? `<div class="info-item" style="grid-column:1/-1"><div class="info-label">Izoh</div><div class="info-val">${z.mijoz.izoh}</div></div>` : ''}
+      </div>
+      <hr style="border:none;border-top:1px solid var(--border);margin:4px 0 16px">
+      <strong style="font-size:14px;color:var(--navy)">Mahsulotlar:</strong>
+      <div class="zakaz-detail-items">
+        ${z.mahsulotlar.map(m => `
+          <div class="zakaz-detail-item">
+            <span>${m.nomi} × ${m.miqdor}</span>
+            <strong>${(m.narx*m.miqdor).toLocaleString('uz-UZ')} so'm</strong>
+          </div>
+        `).join('')}
+        <div class="zakaz-detail-total">
+          <span>Jami to'lov:</span>
+          <span style="color:var(--mint-d)">${z.jami?.toLocaleString('uz-UZ')} so'm</span>
+        </div>
+      </div>
+      <div style="margin-top:16px">
+        <strong style="font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Holat:</strong><br/>
+        <div style="margin-top:8px">${holatBadge(z.holat)}</div>
+      </div>
+    `;
+    document.getElementById('zakazDelBtn').onclick = () => { zakazOchirConfirm(id); zakazModalYop(); };
+    document.getElementById('zakazModalOverlay').classList.add('ochiq');
+  }
+
+  function zakazModalYop() {
+    document.getElementById('zakazModalOverlay').classList.remove('ochiq');
+  }
+
+  function zakazOchirConfirm(id) {
+    document.getElementById('confirmText').textContent = `"${id}" buyurtmani o'chirishni tasdiqlaysizmi?`;
+    document.getElementById('confirmOkBtn').onclick = () => {
+      BAZA.ochirZakaz(id);
+      document.getElementById('confirmOverlay').classList.remove('ochiq');
+      zakazlarRender();
+      dashboardRender();
+      toast('Buyurtma o\'chirildi!', 'green');
+    };
+    document.getElementById('confirmOverlay').classList.add('ochiq');
+  }
+
+  // ── Sozlamalar ────────────────────────────────────────
+  function parolYangilashtir() {
+    const joriy = document.getElementById('joriyParol').value;
+    const yangi = document.getElementById('yangiParol').value;
+    const tasdiq = document.getElementById('yangiParolTasdiq').value;
+    if (!BAZA.adminKirish(joriy)) { toast('Joriy parol noto\'g\'ri!', 'red'); return; }
+    if (!yangi) { toast('Yangi parolni kiriting!', 'red'); return; }
+    if (yangi !== tasdiq) { toast('Parollar mos emas!', 'red'); return; }
+    BAZA.parolYangilashtir(yangi);
+    toast('Parol muvaffaqiyatli o\'zgartirildi!', 'green');
+    ['joriyParol','yangiParol','yangiParolTasdiq'].forEach(id => document.getElementById(id).value = '');
+  }
+
+  function eksport() {
+    const data = {
+      dorilar: BAZA.getDorilar(),
+      zakazlar: BAZA.getZakazlar(),
+      eksport_sana: new Date().toISOString()
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `medishop_${Date.now()}.json`;
+    a.click();
+    toast('Eksport muvaffaqiyatli!', 'green');
+  }
+
+  function tozalaConfirm() {
+    document.getElementById('confirmText').textContent = 'Barcha buyurtmalarni o\'chirishni tasdiqlaysizmi? Bu amalni qaytarib bo\'lmaydi!';
+    document.getElementById('confirmOkBtn').onclick = () => {
+      localStorage.setItem('medishop_zakazlar', JSON.stringify([]));
+      document.getElementById('confirmOverlay').classList.remove('ochiq');
+      dashboardRender();
+      toast('Barcha buyurtmalar o\'chirildi!', 'green');
+    };
+    document.getElementById('confirmOverlay').classList.add('ochiq');
+  }
+
+  // ── Toast ─────────────────────────────────────────────
+  function toast(msg, tip = '') {
+    const t = document.createElement('div');
+    t.className = `toast ${tip}`;
+    t.innerHTML = `<i class="fas fa-${tip==='green'?'check-circle':tip==='red'?'times-circle':'info-circle'}"></i>${msg}`;
+    document.getElementById('toastWrap').appendChild(t);
+    setTimeout(() => t.remove(), 3000);
+  }
+
+</script>
+</body>
+</html>

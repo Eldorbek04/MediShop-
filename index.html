@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MediShop — Onlayn Dorixona</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    :root {
+      --mint:    #00C896;
+      --mint-d:  #00a87e;
+      --navy:    #0D1B2A;
+      --navy-l:  #162334;
+      --slate:   #1e2d3d;
+      --cream:   #F5F0E8;
+      --cream-d: #ece5d5;
+      --gold:    #F5A623;
+      --red:     #E84855;
+      --text:    #2C3E50;
+      --muted:   #7f8c9a;
+      --card-bg: #ffffff;
+      --border:  #e8ecf0;
+      --shadow:  0 4px 24px rgba(13,27,42,0.09);
+      --shadow-h:0 12px 40px rgba(13,27,42,0.18);
+      --radius:  16px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ─────────────────────────────────────── */
+    header {
+      background: var(--navy);
+      position: sticky; top: 0; z-index: 900;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: auto;
+      padding: 0 24px;
+      height: 70px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .logo {
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .logo-icon {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, var(--mint), var(--mint-d));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; color: #fff;
+    }
+
+    .logo-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px; font-weight: 700;
+      color: #fff;
+    }
+
+    .logo-text span { color: var(--mint); }
+
+    .search-bar {
+      flex: 1;
+      display: flex;
+      background: rgba(255,255,255,0.08);
+      border: 1.5px solid rgba(255,255,255,0.15);
+      border-radius: 50px;
+      overflow: hidden;
+      transition: border-color .2s;
+    }
+
+    .search-bar:focus-within {
+      border-color: var(--mint);
+      background: rgba(255,255,255,0.12);
+    }
+
+    .search-bar input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      padding: 0 20px;
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .search-bar input::placeholder { color: rgba(255,255,255,0.4); }
+
+    .search-bar button {
+      background: var(--mint);
+      border: none;
+      width: 44px;
+      color: #fff;
+      cursor: pointer;
+      transition: background .2s;
+      font-size: 14px;
+    }
+
+    .search-bar button:hover { background: var(--mint-d); }
+
+    .header-actions { display: flex; align-items: center; gap: 12px; }
+
+    .btn-icon {
+      background: rgba(255,255,255,0.08);
+      border: 1.5px solid rgba(255,255,255,0.12);
+      border-radius: 50%;
+      width: 42px; height: 42px;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff;
+      cursor: pointer;
+      position: relative;
+      transition: all .2s;
+      text-decoration: none;
+      font-size: 16px;
+    }
+
+    .btn-icon:hover { background: var(--mint); border-color: var(--mint); }
+
+    .badge {
+      position: absolute;
+      top: -4px; right: -4px;
+      background: var(--red);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid var(--navy);
+    }
+
+    /* ── TOPBAR ─────────────────────────────────────── */
+    .topbar {
+      background: var(--navy-l);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: auto;
+      padding: 0 24px;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      overflow-x: auto;
+    }
+
+    .cat-btn {
+      background: transparent;
+      border: none;
+      color: rgba(255,255,255,0.55);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all .2s;
+    }
+
+    .cat-btn:hover, .cat-btn.active {
+      background: var(--mint);
+      color: #fff;
+    }
+
+    /* ── HERO ───────────────────────────────────────── */
+    .hero {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--slate) 100%);
+      padding: 80px 24px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 30% 50%, rgba(0,200,150,0.12) 0%, transparent 60%),
+                  radial-gradient(ellipse at 70% 20%, rgba(245,166,35,0.08) 0%, transparent 50%);
+    }
+
+    .hero-inner {
+      position: relative;
+      max-width: 680px;
+      margin: auto;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0,200,150,0.15);
+      border: 1px solid rgba(0,200,150,0.3);
+      border-radius: 50px;
+      padding: 6px 16px;
+      color: var(--mint);
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(34px, 5vw, 56px);
+      color: #fff;
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 span { color: var(--mint); }
+
+    .hero p {
+      color: rgba(255,255,255,0.6);
+      font-size: 17px;
+      line-height: 1.7;
+      margin-bottom: 36px;
+    }
+
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      flex-wrap: wrap;
+    }
+
+    .hero-stat { text-align: center; }
+
+    .hero-stat .num {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--mint);
+    }
+
+    .hero-stat .lbl {
+      font-size: 12px;
+      color: rgba(255,255,255,0.45);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* ── MAIN LAYOUT ─────────────────────────────────── */
+    .main {
+      max-width: 1280px;
+      margin: 48px auto;
+      padding: 0 24px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      color: var(--navy);
+    }
+
+    /* ── DORI KARTALAR ───────────────────────────────── */
+    .dorilar-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 24px;
+    }
+
+    .dori-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: transform .25s, box-shadow .25s;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      animation: fadeUp .4s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .dori-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-h);
+    }
+
+    .dori-card.tugagan { opacity: .65; }
+
+    .dori-rasm-wrap {
+      background: linear-gradient(135deg, #f0faf6 0%, #e8f5ff 100%);
+      height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .dori-rasm-wrap img {
+      width: 100px; height: 100px;
+      object-fit: contain;
+      transition: transform .3s;
+    }
+
+    .dori-card:hover .dori-rasm-wrap img { transform: scale(1.08) rotate(-3deg); }
+
+    .dori-kategoriya {
+      position: absolute;
+      top: 12px; left: 12px;
+      background: rgba(0,200,150,0.15);
+      color: var(--mint-d);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      border: 1px solid rgba(0,200,150,0.25);
+    }
+
+    .dori-holat {
+      position: absolute;
+      top: 12px; right: 12px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    .holat-bor { background: #e6faf5; color: var(--mint-d); }
+    .holat-yok { background: #fde8ea; color: var(--red); }
+
+    .dori-info {
+      padding: 18px 20px 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dori-nomi {
+      font-weight: 600;
+      font-size: 16px;
+      color: var(--navy);
+      margin-bottom: 6px;
+      line-height: 1.35;
+    }
+
+    .dori-tavsif {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.55;
+      flex: 1;
+      margin-bottom: 14px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .dori-meta {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .meta-item i { color: var(--mint); font-size: 11px; }
+
+    .dori-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .dori-narx {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .dori-narx span {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .btn-savat {
+      background: var(--mint);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 50px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all .2s;
+    }
+
+    .btn-savat:hover { background: var(--mint-d); transform: scale(1.04); }
+
+    .btn-savat:disabled {
+      background: #c8d0d8;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-savat.qoshildi {
+      background: var(--navy);
+      animation: pulse .3s ease;
+    }
+
+    @keyframes pulse {
+      0%   { transform: scale(1); }
+      50%  { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+
+    /* ── MODAL (Zakaz) ───────────────────────────────── */
+    .overlay {
+      position: fixed; inset: 0;
+      background: rgba(13,27,42,0.65);
+      backdrop-filter: blur(6px);
+      z-index: 1000;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s;
+    }
+
+    .overlay.ochiq { opacity: 1; pointer-events: all; }
+
+    .savat-panel {
+      background: #fff;
+      border-radius: 20px;
+      width: 420px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.25);
+      transform: translateX(40px);
+      transition: transform .35s cubic-bezier(.22,1,.36,1);
+    }
+
+    .overlay.ochiq .savat-panel { transform: translateX(0); }
+
+    .savat-header {
+      padding: 24px 24px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .savat-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      color: var(--navy);
+    }
+
+    .btn-close {
+      background: #f0f2f5;
+      border: none;
+      border-radius: 50%;
+      width: 34px; height: 34px;
+      cursor: pointer;
+      font-size: 16px;
+      color: var(--muted);
+      transition: all .2s;
+    }
+
+    .btn-close:hover { background: var(--red); color: #fff; }
+
+    .savat-items { flex: 1; overflow-y: auto; padding: 16px 24px; }
+
+    .savat-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .savat-item img {
+      width: 52px; height: 52px;
+      object-fit: contain;
+      background: #f0faf6;
+      border-radius: 10px;
+      padding: 6px;
+    }
+
+    .savat-item-info { flex: 1; }
+
+    .savat-item-nomi {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+
+    .savat-item-narx {
+      font-size: 13px;
+      color: var(--mint-d);
+      font-weight: 600;
+    }
+
+    .savat-qty {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .qty-btn {
+      width: 28px; height: 28px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 14px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .15s;
+    }
+
+    .qty-btn:hover { border-color: var(--mint); color: var(--mint); }
+
+    .qty-val { font-size: 14px; font-weight: 600; min-width: 20px; text-align: center; }
+
+    .savat-item-del {
+      background: none;
+      border: none;
+      color: #c8d0d8;
+      cursor: pointer;
+      font-size: 16px;
+      transition: color .2s;
+    }
+
+    .savat-item-del:hover { color: var(--red); }
+
+    .savat-bosh {
+      text-align: center;
+      padding: 40px 0;
+      color: var(--muted);
+    }
+
+    .savat-bosh i { font-size: 48px; margin-bottom: 12px; color: #d0d8e0; }
+
+    .savat-footer {
+      padding: 20px 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .savat-jami {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .savat-jami-sum {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      color: var(--navy);
+    }
+
+    .btn-zakaz {
+      width: 100%;
+      background: linear-gradient(135deg, var(--mint), var(--mint-d));
+      color: #fff;
+      border: none;
+      padding: 16px;
+      border-radius: 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      letter-spacing: .3px;
+    }
+
+    .btn-zakaz:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,200,150,0.4); }
+
+    /* ── ZAKAZ FORM ─────────────────────────────────── */
+    .form-overlay {
+      position: fixed; inset: 0;
+      background: rgba(13,27,42,0.7);
+      backdrop-filter: blur(8px);
+      z-index: 1100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s;
+    }
+
+    .form-overlay.ochiq { opacity: 1; pointer-events: all; }
+
+    .zakaz-form-box {
+      background: #fff;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 500px;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.25);
+      overflow: hidden;
+      transform: scale(.95);
+      transition: transform .3s cubic-bezier(.22,1,.36,1);
+    }
+
+    .form-overlay.ochiq .zakaz-form-box { transform: scale(1); }
+
+    .zakaz-form-header {
+      background: linear-gradient(135deg, var(--navy), var(--slate));
+      padding: 28px;
+      color: #fff;
+    }
+
+    .zakaz-form-header h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      margin-bottom: 4px;
+    }
+
+    .zakaz-form-header p { color: rgba(255,255,255,0.55); font-size: 14px; }
+
+    .zakaz-form-body { padding: 28px; }
+
+    .form-group { margin-bottom: 20px; }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+      transition: border-color .2s;
+      background: #fafbfc;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--mint);
+      background: #fff;
+    }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    .form-actions {
+      display: flex;
+      gap: 12px;
+      padding: 0 28px 28px;
+    }
+
+    .btn-bekor {
+      flex: 1;
+      padding: 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: transparent;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all .2s;
+    }
+
+    .btn-bekor:hover { border-color: var(--red); color: var(--red); }
+
+    .btn-yuborish {
+      flex: 2;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--mint), var(--mint-d));
+      border: none;
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      transition: all .2s;
+    }
+
+    .btn-yuborish:hover { box-shadow: 0 6px 20px rgba(0,200,150,0.4); }
+
+    /* ── MUVAFFAQIYAT ────────────────────────────────── */
+    .success-overlay {
+      position: fixed; inset: 0;
+      background: rgba(13,27,42,0.7);
+      backdrop-filter: blur(8px);
+      z-index: 1200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s;
+    }
+
+    .success-overlay.ochiq { opacity: 1; pointer-events: all; }
+
+    .success-box {
+      background: #fff;
+      border-radius: 20px;
+      padding: 52px 48px;
+      text-align: center;
+      max-width: 380px;
+      width: 100%;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.2);
+      transform: scale(.9);
+      transition: transform .35s cubic-bezier(.22,1,.36,1);
+    }
+
+    .success-overlay.ochiq .success-box { transform: scale(1); }
+
+    .success-icon {
+      width: 80px; height: 80px;
+      background: linear-gradient(135deg, var(--mint), var(--mint-d));
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 24px;
+      font-size: 32px;
+      color: #fff;
+    }
+
+    .success-box h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      color: var(--navy);
+      margin-bottom: 10px;
+    }
+
+    .success-box p { color: var(--muted); font-size: 15px; line-height: 1.6; margin-bottom: 28px; }
+
+    .success-id {
+      background: #f0faf6;
+      border: 1px dashed var(--mint);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: monospace;
+      font-size: 15px;
+      color: var(--mint-d);
+      margin-bottom: 28px;
+      font-weight: 700;
+    }
+
+    .btn-yopish {
+      background: var(--navy);
+      color: #fff;
+      border: none;
+      padding: 14px 32px;
+      border-radius: 50px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s;
+    }
+
+    .btn-yopish:hover { background: var(--mint); }
+
+    /* ── TOAST ───────────────────────────────────────── */
+    .toast-container {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toast {
+      background: var(--navy);
+      color: #fff;
+      padding: 14px 22px;
+      border-radius: 50px;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: toastIn .3s ease;
+    }
+
+    .toast.mint { background: var(--mint); }
+    .toast.red  { background: var(--red); }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── FOOTER ─────────────────────────────────────── */
+    footer {
+      background: var(--navy);
+      color: rgba(255,255,255,0.4);
+      text-align: center;
+      padding: 28px;
+      font-size: 13px;
+      margin-top: 80px;
+    }
+
+    footer a { color: var(--mint); text-decoration: none; }
+
+    /* ── EMPTY STATE ─────────────────────────────────── */
+    .empty-state {
+      text-align: center;
+      padding: 80px 20px;
+      color: var(--muted);
+    }
+
+    .empty-state i { font-size: 64px; color: #d0d8e0; margin-bottom: 16px; }
+
+    .empty-state h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+
+    /* ── RESPONSIVE ──────────────────────────────────── */
+    @media (max-width: 640px) {
+      .header-inner { gap: 12px; }
+      .logo-text { display: none; }
+      .hero { padding: 60px 20px; }
+      .savat-panel { width: 100%; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <a href="index.html" class="logo">
+      <div class="logo-icon"><i class="fas fa-pills"></i></div>
+      <span class="logo-text">Medi<span>Shop</span></span>
+    </a>
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Dori nomini kiriting..."/>
+      <button onclick="qidirish()"><i class="fas fa-search"></i></button>
+    </div>
+    <div class="header-actions">
+      <button class="btn-icon" onclick="savatniOch()" title="Savatcha">
+        <i class="fas fa-shopping-basket"></i>
+        <span class="badge" id="savatBadge" style="display:none">0</span>
+      </button>
+      <a href="admin.html" class="btn-icon" title="Admin panel">
+        <i class="fas fa-user-shield"></i>
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- CATEGORY BAR -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <button class="cat-btn active" onclick="filtirla('barchasi', this)">
+      <i class="fas fa-th-large"></i> Barchasi
+    </button>
+    <div id="katBtnlar"></div>
+  </div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">
+      <i class="fas fa-shield-alt"></i> Sifatli va ishonchli dorilar
+    </div>
+    <h1>Sog'liqingiz uchun <span>eng yaxshi</span> dorilar</h1>
+    <p>Mahalliy va xorijiy ishlab chiqaruvchilarning sertifikatlangan dorilarini qulay narxlarda buyurtma bering.</p>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="num" id="heroJamiDori">0</div>
+        <div class="lbl">Dori turi</div>
+      </div>
+      <div class="hero-stat">
+        <div class="num" id="heroMavjud">0</div>
+        <div class="lbl">Mavjud</div>
+      </div>
+      <div class="hero-stat">
+        <div class="num" id="heroZakazlar">0+</div>
+        <div class="lbl">Muvaffaqiyatli buyurtma</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="section-header">
+    <h2 class="section-title" id="sectionTitle">Barcha dorilar</h2>
+    <span style="font-size:13px;color:var(--muted)" id="sectionCount"></span>
+  </div>
+  <div class="dorilar-grid" id="dorilarGrid"></div>
+</main>
+
+<footer>
+  © 2025 MediShop · Onlayn Dorixona &nbsp;|&nbsp;
+  <a href="admin.html"><i class="fas fa-lock"></i> Admin Panel</a>
+</footer>
+
+<!-- SAVATCHA PANEL -->
+<div class="overlay" id="savatOverlay" onclick="orqaYop(event)">
+  <div class="savat-panel">
+    <div class="savat-header">
+      <span class="savat-title"><i class="fas fa-shopping-basket" style="color:var(--mint);margin-right:8px"></i>Savatcha</span>
+      <button class="btn-close" onclick="savatniYop()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="savat-items" id="savatItems"></div>
+    <div class="savat-footer" id="savatFooter" style="display:none">
+      <div class="savat-jami">
+        <span style="font-size:15px;font-weight:600;color:var(--muted)">Jami to'lov:</span>
+        <span class="savat-jami-sum" id="savatJami">0 so'm</span>
+      </div>
+      <button class="btn-zakaz" onclick="zakazFormOch()">
+        <i class="fas fa-credit-card"></i> Buyurtma berish
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ZAKAZ FORM -->
+<div class="form-overlay" id="zakazFormOverlay">
+  <div class="zakaz-form-box">
+    <div class="zakaz-form-header">
+      <h3><i class="fas fa-file-medical" style="margin-right:8px;color:var(--mint)"></i>Buyurtma ma'lumotlari</h3>
+      <p>Yetkazib berish uchun ma'lumotlaringizni kiriting</p>
+    </div>
+    <div class="zakaz-form-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Ism</label>
+          <input type="text" id="fIsm" placeholder="Ismingiz"/>
+        </div>
+        <div class="form-group">
+          <label>Familiya</label>
+          <input type="text" id="fFamiliya" placeholder="Familiyangiz"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Telefon raqam</label>
+        <input type="tel" id="fTel" placeholder="+998 90 123 45 67"/>
+      </div>
+      <div class="form-group">
+        <label>Manzil</label>
+        <input type="text" id="fManzil" placeholder="Shahar, ko'cha, uy raqami"/>
+      </div>
+      <div class="form-group">
+        <label>Izoh (ixtiyoriy)</label>
+        <textarea id="fIzoh" rows="2" placeholder="Qo'shimcha ma'lumot..."></textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn-bekor" onclick="zakazFormYop()">Bekor qilish</button>
+      <button class="btn-yuborish" onclick="zakazYuborish()">
+        <i class="fas fa-check-circle"></i> Buyurtmani tasdiqlash
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MUVAFFAQIYAT -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-box">
+    <div class="success-icon"><i class="fas fa-check"></i></div>
+    <h3>Buyurtma qabul qilindi!</h3>
+    <p>Tez orada operatorimiz siz bilan bog'lanadi va yetkazib berish vaqtini tasdiqlaydi.</p>
+    <div class="success-id" id="successId">ZK-XXXXX</div>
+    <button class="btn-yopish" onclick="successYop()">Rahmat! <i class="fas fa-heart" style="color:#e84855;margin-left:4px"></i></button>
+  </div>
+</div>
+
+<script src="baza.js"></script>
+<script>
+
+  let joriyFiltir = 'barchasi';
+  let qidiruvMatni = '';
+
+  // ── Init ──────────────────────────────────────────────
+  function init() {
+    heroStatYangilashtir();
+    kategoriyaBtnlarYangilashtir();
+    dorilarRender();
+    savatchaBadgeYangilashtir();
+    searchInput.addEventListener('input', e => {
+      qidiruvMatni = e.target.value.toLowerCase();
+      dorilarRender();
+    });
+  }
+
+  function heroStatYangilashtir() {
+    const st = BAZA.getStatistika();
+    document.getElementById('heroJamiDori').textContent = st.jami_dorilar;
+    document.getElementById('heroMavjud').textContent   = st.mavjud_dorilar;
+    document.getElementById('heroZakazlar').textContent = st.jami_zakazlar;
+  }
+
+  function kategoriyaBtnlarYangilashtir() {
+    const kats = BAZA.getKategoriyalar();
+    const ikonalar = {
+      'Og\'riq qoldiruvchi': 'fa-head-side-virus',
+      'Antibiotik': 'fa-bacteria',
+      'Vitamin': 'fa-apple-alt',
+      'Yallig\'lanishga qarshi': 'fa-fire',
+      'Allergiya': 'fa-allergies',
+      'Hazm tizimi': 'fa-stomach',
+      'Diabet': 'fa-syringe',
+      'Yurak-tomir': 'fa-heart'
+    };
+    document.getElementById('katBtnlar').innerHTML = kats.map(k =>
+      `<button class="cat-btn" onclick="filtirla('${k}', this)">
+        <i class="fas ${ikonalar[k] || 'fa-pills'}"></i> ${k}
+      </button>`
+    ).join('');
+  }
+
+  // ── Render ────────────────────────────────────────────
+  function dorilarRender() {
+    let dorilar = BAZA.getDorilar();
+    if (joriyFiltir !== 'barchasi') dorilar = dorilar.filter(d => d.kategoriya === joriyFiltir);
+    if (qidiruvMatni) dorilar = dorilar.filter(d =>
+      d.nomi.toLowerCase().includes(qidiruvMatni) ||
+      d.kategoriya.toLowerCase().includes(qidiruvMatni) ||
+      d.ishlab_chiqaruvchi.toLowerCase().includes(qidiruvMatni)
+    );
+
+    const grid = document.getElementById('dorilarGrid');
+    document.getElementById('sectionTitle').textContent =
+      joriyFiltir === 'barchasi' ? 'Barcha dorilar' : joriyFiltir;
+    document.getElementById('sectionCount').textContent = `${dorilar.length} ta topildi`;
+
+    if (!dorilar.length) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+        <i class="fas fa-search-minus"></i>
+        <h3>Dori topilmadi</h3>
+        <p>Qidiruv so'zini o'zgartiring yoki boshqa kategoriyani tanlang.</p>
+      </div>`;
+      return;
+    }
+
+    grid.innerHTML = dorilar.map((d, i) => `
+      <div class="dori-card${!d.mavjud ? ' tugagan' : ''}" style="animation-delay:${i * 0.04}s">
+        <div class="dori-rasm-wrap">
+          <img src="${d.rasm}" alt="${d.nomi}" onerror="this.src='https://img.icons8.com/color/200/pill.png'"/>
+          <span class="dori-kategoriya">${d.kategoriya}</span>
+          <span class="dori-holat ${d.mavjud ? 'holat-bor' : 'holat-yok'}">
+            ${d.mavjud ? '✓ Mavjud' : '✗ Tugagan'}
+          </span>
+        </div>
+        <div class="dori-info">
+          <div class="dori-nomi">${d.nomi}</div>
+          <div class="dori-tavsif">${d.tavsif}</div>
+          <div class="dori-meta">
+            <div class="meta-item"><i class="fas fa-industry"></i>${d.ishlab_chiqaruvchi}</div>
+            <div class="meta-item"><i class="fas fa-calendar-alt"></i>${d.muddati} gacha</div>
+            <div class="meta-item"><i class="fas fa-box"></i>${d.qoldiq} dona</div>
+          </div>
+          <div class="dori-footer">
+            <div class="dori-narx">${d.narx.toLocaleString('uz-UZ')} <span>so'm</span></div>
+            <button class="btn-savat" id="btn-${d.id}"
+              onclick="savatchaQosh(${d.id})"
+              ${!d.mavjud ? 'disabled' : ''}>
+              <i class="fas fa-${d.mavjud ? 'basket-shopping' : 'times'}"></i>
+              ${d.mavjud ? 'Savatga' : 'Tugagan'}
+            </button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function filtirla(kat, btn) {
+    joriyFiltir = kat;
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    dorilarRender();
+  }
+
+  function qidirish() {
+    qidiruvMatni = document.getElementById('searchInput').value.toLowerCase();
+    dorilarRender();
+  }
+
+  // ── Savatcha ──────────────────────────────────────────
+  function savatchaQosh(id) {
+    BAZA.savatchaQosh(id);
+    savatchaBadgeYangilashtir();
+    savatchaRender();
+    const btn = document.getElementById('btn-' + id);
+    if (btn) {
+      btn.classList.add('qoshildi');
+      btn.innerHTML = '<i class="fas fa-check"></i> Qo\'shildi';
+      setTimeout(() => {
+        btn.classList.remove('qoshildi');
+        btn.innerHTML = '<i class="fas fa-basket-shopping"></i> Savatga';
+      }, 1500);
+    }
+    toast('Savatga qo\'shildi!', 'mint');
+  }
+
+  function savatchaBadgeYangilashtir() {
+    const s = BAZA.getSavatcha();
+    const jami = s.reduce((a, b) => a + b.miqdor, 0);
+    const badge = document.getElementById('savatBadge');
+    badge.textContent = jami;
+    badge.style.display = jami > 0 ? 'flex' : 'none';
+  }
+
+  function savatchaRender() {
+    const items = BAZA.getSavatcha();
+    const el = document.getElementById('savatItems');
+    const footer = document.getElementById('savatFooter');
+
+    if (!items.length) {
+      el.innerHTML = `<div class="savat-bosh">
+        <i class="fas fa-shopping-basket"></i>
+        <p>Savatcha bo'sh</p>
+      </div>`;
+      footer.style.display = 'none';
+      return;
+    }
+
+    el.innerHTML = items.map(item => `
+      <div class="savat-item">
+        <img src="${item.rasm}" alt="${item.nomi}" onerror="this.src='https://img.icons8.com/color/200/pill.png'"/>
+        <div class="savat-item-info">
+          <div class="savat-item-nomi">${item.nomi}</div>
+          <div class="savat-item-narx">${(item.narx * item.miqdor).toLocaleString('uz-UZ')} so'm</div>
+        </div>
+        <div class="savat-qty">
+          <button class="qty-btn" onclick="qtyOzaytir(${item.id})">−</button>
+          <span class="qty-val">${item.miqdor}</span>
+          <button class="qty-btn" onclick="qtyOshir(${item.id})">+</button>
+        </div>
+        <button class="savat-item-del" onclick="savatchaOchir(${item.id})"><i class="fas fa-trash"></i></button>
+      </div>
+    `).join('');
+
+    const jami = items.reduce((s, i) => s + i.narx * i.miqdor, 0);
+    document.getElementById('savatJami').textContent = jami.toLocaleString('uz-UZ') + ' so\'m';
+    footer.style.display = 'block';
+  }
+
+  function qtyOshir(id) {
+    const item = BAZA.getSavatcha().find(s => s.id === id);
+    if (item) BAZA.savatchaMiqdorYangilashtir(id, item.miqdor + 1);
+    savatchaBadgeYangilashtir();
+    savatchaRender();
+  }
+
+  function qtyOzaytir(id) {
+    const item = BAZA.getSavatcha().find(s => s.id === id);
+    if (item) BAZA.savatchaMiqdorYangilashtir(id, item.miqdor - 1);
+    savatchaBadgeYangilashtir();
+    savatchaRender();
+  }
+
+  function savatchaOchir(id) {
+    BAZA.savatchaOchir(id);
+    savatchaBadgeYangilashtir();
+    savatchaRender();
+  }
+
+  function savatniOch() {
+    document.getElementById('savatOverlay').classList.add('ochiq');
+    savatchaRender();
+  }
+
+  function savatniYop() {
+    document.getElementById('savatOverlay').classList.remove('ochiq');
+  }
+
+  function orqaYop(e) {
+    if (e.target === document.getElementById('savatOverlay')) savatniYop();
+  }
+
+  // ── Zakaz Form ────────────────────────────────────────
+  function zakazFormOch() {
+    savatniYop();
+    document.getElementById('zakazFormOverlay').classList.add('ochiq');
+  }
+
+  function zakazFormYop() {
+    document.getElementById('zakazFormOverlay').classList.remove('ochiq');
+  }
+
+  function zakazYuborish() {
+    const ism = document.getElementById('fIsm').value.trim();
+    const familiya = document.getElementById('fFamiliya').value.trim();
+    const tel = document.getElementById('fTel').value.trim();
+    const manzil = document.getElementById('fManzil').value.trim();
+    const izoh = document.getElementById('fIzoh').value.trim();
+
+    if (!ism || !familiya || !tel || !manzil) {
+      toast('Barcha majburiy maydonlarni to\'ldiring!', 'red');
+      return;
+    }
+
+    const savatcha = BAZA.getSavatcha();
+    if (!savatcha.length) { toast('Savatcha bo\'sh!', 'red'); return; }
+
+    const jami = savatcha.reduce((s, i) => s + i.narx * i.miqdor, 0);
+
+    const zakaz = BAZA.qoshZakaz({
+      mijoz: { ism, familiya, tel, manzil, izoh },
+      mahsulotlar: savatcha.map(i => ({ id: i.id, nomi: i.nomi, narx: i.narx, miqdor: i.miqdor })),
+      jami
+    });
+
+    BAZA.savatchaTozala();
+    savatchaBadgeYangilashtir();
+    zakazFormYop();
+
+    document.getElementById('successId').textContent = zakaz.id;
+    document.getElementById('successOverlay').classList.add('ochiq');
+
+    // Reset form
+    ['fIsm','fFamiliya','fTel','fManzil','fIzoh'].forEach(id => document.getElementById(id).value = '');
+
+    heroStatYangilashtir();
+    dorilarRender();
+  }
+
+  function successYop() {
+    document.getElementById('successOverlay').classList.remove('ochiq');
+  }
+
+  // ── Toast ─────────────────────────────────────────────
+  function toast(msg, tip = '') {
+    const t = document.createElement('div');
+    t.className = `toast ${tip}`;
+    t.innerHTML = `<i class="fas fa-${tip === 'mint' ? 'check-circle' : tip === 'red' ? 'exclamation-circle' : 'info-circle'}"></i>${msg}`;
+    document.getElementById('toastContainer').appendChild(t);
+    setTimeout(() => t.remove(), 2800);
+  }
+
+  init();
+</script>
+</body>
+</html>
